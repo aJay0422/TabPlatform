@@ -1,0 +1,95 @@
+/* The score stays between two compact toolbars. */
+@media screen{
+#detail{--paper:white;--line:#dce4dd;--soft:#eff4ee;--muted:#658078;--ink:#173c34;--accent:#116451;--hover:#e2efe6}
+.night #detail{--paper:#182e2a;--line:#324942;--soft:#223c36;--muted:#a5bfb4;--ink:#e0efe8;--accent:#206952;--hover:#284c42}
+#detail .songHead{flex-wrap:nowrap;gap:6px;margin-bottom:11px;min-height:42px}
+#detail .songHead .songTitle{display:flex;flex:1;flex-shrink:1;flex-direction:column;min-width:0;border-left:1px solid var(--line);padding-left:17px;margin-left:7px}
+#detail .songTitle #title{font-size:19px;line-height:1.3;flex:auto;max-width:100%;margin:0}
+#detail .songTitle #meta{font-size:12px;line-height:1.4;margin-top:2px;color:var(--muted);white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#detail :is(.focusTools,.barGroup,.zoomBox,#scoreBar,#actions,.deck,.deckFeedback){display:flex;align-items:center;gap:5px}
+#detail :is(.songHead,#scoreBar,#controls) :is(button,select,a):not(#matrix *,#pianoKeys *){
+  border:1px solid transparent;padding:6px 9px;border-radius:7px;background:transparent;color:var(--ink);font:500 13px/1.35 system-ui,"Microsoft Yahei",sans-serif;white-space:nowrap
+}
+#detail :is(.songHead,#scoreBar,#controls) select:not(#matrix *){background:var(--soft);max-width:165px;text-overflow:ellipsis}
+#detail :is(.songHead,#scoreBar,#controls) :is(button,a,select):not(:disabled,#matrix *,#pianoKeys *):hover,
+#detail .trigger[aria-expanded=true]{background:var(--hover)}
+#detail :is(.songHead,#scoreBar,#controls) :is(.primary,.on,#playNow,#labOpen[aria-expanded=true]):not(#matrix *,#pianoKeys *),
+#detail.reading #readMode,#detail:has(#crop.on) [popovertarget=pageMenu]{background:var(--accent);color:white}
+#detail .songHead #rail{font-size:18px;padding:2px 7px}
+#detail .songHead #back{padding-left:3px;color:var(--muted)}
+#detail .trigger i{display:inline-block;width:6px;height:6px;transform:rotate(45deg);border:solid currentColor;border-width:0 1.5px 1.5px 0;vertical-align:3px;margin:0 3px 0 9px;opacity:.7}
+#detail .focusTools{gap:3px}
+#detail .focusTools button{display:inline-flex;align-items:center;gap:6px}
+#detail .focusTools svg{width:16px;height:16px}
+#detail:not(:has(#actions:not([hidden]))) #full,#detail.reading #full{display:none}
+#detail #scoreBar{background:var(--paper);border:1px solid var(--line);border-radius:13px;flex-flow:row wrap;padding:7px 10px;gap:7px 12px;flex:none}
+#detail #scoreBar #composer{display:contents}
+#detail.reading #scoreBar{display:none}
+#detail #actions{flex:1;gap:7px 14px;justify-content:space-between;flex-wrap:wrap}
+#detail .libraryTools{padding-right:12px;border-right:1px solid var(--line)}
+#detail #scoreBar #books{max-width:clamp(150px,17vw,290px);font-weight:600}
+#detail .zoomBox,#detail .loopTools{border:1px solid var(--line);border-radius:8px;gap:0}
+#detail #zoom{font-size:12px;width:48px;text-align:center;font-variant-numeric:tabular-nums}
+#detail #scoreBar .zoomBox :is(#minus,#plus,#prevMeasure,#nextMeasure){padding:2px 8px;font-size:18px}
+#detail #scoreBar .zoomBox select{background:none}
+#detail .voiceTools{flex:1;flex-wrap:wrap}
+#detail #entry{flex-basis:100%;min-width:0;margin:0;border:0;border-radius:0;border-top:1px solid var(--line);padding:2px 0 0;background:transparent}
+#detail .editTop{gap:4px}
+#detail .editTop .barGroup{border-left:1px solid var(--line);padding-left:9px;margin-left:5px}
+#detail .editTop .barGroup:last-child{margin-left:auto}
+#detail #diagrams:not(:empty){flex-basis:100%;min-width:0}
+#detail #diagrams:empty,#detail:has(#diagrams:empty) #diagramToggle,#detail:has(#diagramToggle[aria-expanded=false]) #diagrams{display:none}
+#detail #diagrams figure{flex:none;font-size:12px}
+#detail #diagrams canvas{margin:auto}
+#detail #scoreBar #diagramToggle[aria-expanded=true]{background:var(--accent);color:white}
+#detail #scoreBar :is(#hintNote,#keys){font-size:12px;color:var(--muted)}
+#detail #controls{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:6px 0 0}
+#detail .deck{flex-wrap:wrap;gap:5px 10px;min-height:38px}
+#detail .deck :is(#transport,#practiceBar){margin:0;min-width:0;gap:6px}
+#detail .deck #transport{flex:1 1 420px;flex-wrap:wrap}
+#detail .deck #wave{height:34px;min-width:106px}
+#detail .deck #waveInfo{max-width:100%}
+#detail .deck .fileTools{gap:1px}
+#detail #controls:has(#media:not([hidden])) #newMedia{font-size:0;padding:2px 6px}
+#detail #controls:has(#media:not([hidden])) #newMedia:before{content:'＋';font-size:18px}
+#detail #controls #media{max-width:clamp(105px,13vw,220px)}
+#detail .deck:has(#media:not([hidden])) #status{display:none}
+#detail #controls #player:not(.movie){margin:4px 0 0;height:42px;background:none}
+#detail #controls #player.movie{height:clamp(120px,25vh,260px)}
+#detail #controls #loop{padding-block:5px}
+#detail #controls .loopTools>.trigger{border-radius:0 7px 7px 0;border-left:1px solid var(--line);padding-block:5px}
+#detail .deckFeedback{font-size:12px;color:var(--muted);justify-content:center}
+#detail .deckFeedback #progress:empty{display:none}
+#detail:fullscreen #controls:has(.flyout:popover-open){visibility:visible}
+#detail:fullscreen :is(#newMedia,#mixer,#pitchOpen,#tap,#settings,#alignOpen){display:none}
+#detail .flyout{position:fixed;inset:auto;margin:0;padding:6px;min-width:166px;max-height:calc(100dvh - 24px);overflow:auto;border:1px solid var(--line);border-radius:13px;background:var(--paper);color:var(--ink);box-shadow:0 8px 36px #09231e26}
+#detail :is(.songHead,#scoreBar,#controls) .flyout>:is(button,a){display:block;text-align:left;padding:9px 12px;width:100%}
+#detail .flyout hr{height:1px;background:var(--line);border:0;margin:4px 8px}
+#detail .flyout hr:not(:has(~:is(button,a):not([hidden]))){display:none}
+#detail :is(#bookMenu #remove,#barMenu #delMeasure){color:#ce584b}
+#detail #loopMenu{padding:12px;min-width:265px}
+#detail #loopMenu>div{display:flex;align-items:center;justify-content:space-between;margin:6px 0}
+#detail #loopMenu strong{font-size:12px;color:var(--muted)}
+#detail #loopMenu input{width:84px;border-color:var(--line)}
+#macTransfer{padding:17px 18px;background:#eff6ef;border-radius:12px;margin:18px 0}
+.night #macTransfer{background:#133c32}
+#macTransfer p,#macSize{font-size:13px;margin:6px 0}
+#macTransfer .tools{justify-content:space-between}
+#macTransfer #macZip{background:#12654d;color:white;padding:9px 14px}
+#macNote:empty{display:none}
+@media(max-width:1250px){
+ #detail #scoreBar{gap:6px}
+ #detail #scoreBar :is(button,select):not(#matrix *,#pianoKeys *){padding-inline:6px}
+ #detail #scoreBar :is(#part,#books){max-width:135px}
+ #detail #scoreBar:has(#composer:not([hidden])) #books{max-width:112px}
+ #detail #scoreBar #part{max-width:87px}
+ #detail #scoreBar .barGroup{gap:2px}
+ #detail #scoreBar .libraryTools{padding-right:5px}
+ #detail #scoreBar #hintNote{display:none}
+ #detail #controls .deck{gap:4px}
+}
+}
+@media print{
+#detail>#scoreBar,#detail #scoreBar #composer{display:block!important;background:white;border:0}
+#detail #scoreBar :is(.barGroup,#actions,#entry){display:none!important}
+}

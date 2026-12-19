@@ -1,0 +1,22 @@
+{
+  "name": "tabplatform",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": { "node": "24.x" },
+  "dependencies": {
+    "@coderline/alphatab": "^1.9.0",
+    "pdfjs-dist": "^6.5.438",
+    "playwright-core": "^1.66.0",
+    "vite": "^8.4.4"
+  },
+  "scripts": {
+    "dev": "node server.mjs",
+    "prepare:mac": "node prepare-mac.mjs",
+    "test:mac": "node bench/portable.mjs",
+    "test": "node bench/score.cjs && node bench/browser.mjs && node bench/library.mjs && node bench/editor.mjs && node bench/rhythm.mjs && node bench/lab.mjs && node bench/mixer.mjs && node bench/upgrade.mjs && npm run test:omr",
+    "demo": "vite public --host 127.0.0.1 --strictPort",
+    "test:stems": "node bench/separation.mjs && node bench/mixer.mjs --gpu",
+    "test:quality": "node bench/quality.cjs",
+    "test:omr": "node bench/omr.mjs && node bench/printed.mjs"
+  }
+}

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>暮色练习曲 · TabPlatform</title>
+<link rel="stylesheet" href="app.css">
+<header><b><i>ꗃ</i> TabPlatform</b><span>练习工作台</span><small>●　本地运行　 /　 P0</small></header>
+<main>
+<section class="title"><div><em>01　 /　 ELECTRIC GUITAR</em><h1>暮色练习曲</h1>原创练习　 ·　 A 小调　 ·　 4/4　 ·　 ♩ = 120</div>
+<div><button id="tab" class="active">六线谱</button><button id="photo">原图练习</button></div></section>
+<article>
+<div class="row"><strong id="label">电吉他　 /　 标准调弦</strong><div id="edit">品位 <input type="number" id="fret" min="0" max="24"><button id="undo">撤销</button><button id="save">保存</button></div>
+<div hidden id="import"><button id="prev">上一页</button> <span id="page"></span> <button id="next">下一页</button> <label>打开图片<input type="file" id="files" accept="image/png,image/jpeg" multiple hidden></label></div></div>
+<div id="sheet"></div><div hidden id="image"><img draggable="false" id="pic"><div id="box"></div></div>
+<p id="hint"></p>
+</article>
+<article class="transport">
+<div class="row"><div><button id="play" class="active" disabled>▶　播放</button>　<span id="time">0.00</span> / 9.00 s</div>
+<div>速度 <select id="speed"><option>0.5</option><option>0.7</option><option selected>1</option><option>1.25</option></select> ×　 循环起点（秒）<input id="a" type="number" step=".5" min="0" max="9" value="1"> 终点（秒）<input id="b" type="number" step=".5" min="0" max="9" value="9"> <button id="loop">循环</button></div></div>
+<input type="range" min="0" max="9" step=".01" value="0" id="seek" aria-label="进度">
+<div class="row"><div><button id="lead">旋律静音</button> <button id="bass">贝斯静音</button></div><small>演示分轨 · 变速会变调 · 编辑不改变原录音</small></div>
+</article>
+</main><script type="module" src="app.js"></script></html>

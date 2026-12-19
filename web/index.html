@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TabPlatform · 我的歌曲</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/library.css"><link rel="stylesheet" href="/desk.css">
+<body>
+<aside>
+<h2><svg width="33" height="33" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#beee95"/><path d="M7 15v5m5-10v14m5-18v22m5-17v12m5-9v6" stroke="#173830" stroke-width="2.6" stroke-linecap="round"/></svg>TabPlatform</h2>
+<small>资料库</small>
+<button id="all" class="active">♫　全部歌曲 <b></b></button>
+<button id="stars">☆　我的收藏</button><button id="ongoing">◷　练习中</button>
+<small>个人空间</small><button id="today">◷　今日计划</button><button id="archive">▤　备份与迁移</button><small>工具</small><button id="restore">↓　导入资料包</button><input id="pack" type="file" accept=".tabpack" hidden>
+<a href="/export" id="backup">↑　导出全库</a><a href="/demo">♬　演示工作台 ↗</a>
+<button id="theme">◐　深色模式</button><footer><i></i> 本地资料库<br><span>仅保存在这台电脑</span><br><button id="device">设备与功能 ›</button></footer>
+</aside>
+<main>
+<section id="home">
+<header><h1 id="headline">全部歌曲</h1><input type="search" id="search" placeholder="搜索歌曲、歌手或标签"><button class="primary" id="add">＋ 新建歌曲</button></header>
+<div id="hero">
+<svg viewBox="0 0 550 230" preserveAspectRatio="xMidYMid slice"><defs><pattern id="groove" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0h5" stroke="#31564a"/></pattern></defs>
+<circle cx="337" cy="131" r="193" fill="#102e29"/><g id="rings" fill="none" stroke="#31564a"/><circle cx="337" cy="131" r="70" fill="#c6ed99"/><circle cx="337" cy="131" r="61" stroke="#82ae65" fill="none"/><circle cx="337" cy="131" r="10" fill="#163830"/><g stroke="#ffca82" stroke-width="3" transform="rotate(22 337 131)"><path d="M140 175H550M140 184H550M140 193H550M140 202H550M140 211H550M140 220H550"/></g></svg>
+<div><small id="eyebrow">开始练习　 /　 QUICK START</small><h1 id="recent">从第一张谱开始</h1><p id="description">导入图片、PDF 或 Guitar Pro 谱，跟着本地伴奏练习。</p><button id="resume">▶　体验示例曲</button></div></div>
+<div id="stats"></div><header><h3 id="count">我的歌曲</h3><select id="folderFilter" aria-label="文件夹"></select><select id="playlistFilter" aria-label="歌单"></select><select id="sort"><option>最近使用</option><option>按名称排序</option></select></header>
+<div id="list"></div>
+</section>
+<section id="detail" hidden>
+<header class="songHead">
+<button id="rail" aria-label="切换侧栏" title="收起或展开侧栏">☰</button><button id="back">‹ 歌曲库</button><div class="songTitle"><h1 id="title"></h1><p id="meta"></p></div>
+<div class="focusTools"><button id="readMode">看谱</button><button id="labOpen" aria-expanded="false">练习室</button><button id="full" title="全屏后按 Esc 退出，空格播放或暂停，S 开关滚动，鼠标移到底部显示播放器">全屏</button><button id="scoreFull" hidden>全屏</button><button class="trigger" popovertarget="songMenu" aria-label="更多">更多<i></i></button><div id="songMenu" class="flyout" popover><button id="editMeta">编辑信息</button><button id="webVideo">网站视频</button><a id="export">导出单曲</a></div></div>
+</header>
+<div id="scoreBar">
+<div class="barGroup libraryTools"><select id="books" aria-label="选择谱本" title="切换谱本"></select><button class="trigger" popovertarget="bookMenu" aria-label="谱本">谱本<i></i></button><div id="bookMenu" class="flyout" popover><button id="compose" >＋ 新建乐谱</button><button id="newBook">导入谱本</button><button id="scan" hidden>识别图片谱</button><button id="convert" hidden>创建可编辑副本</button><hr><button id="copy">复制</button><button id="rename">改名</button><button id="history">备份与恢复</button><hr><button id="remove">移除谱本</button></div></div>
+<div id="actions">
+<div class="barGroup"><select id="layout" aria-label="阅读方向"><option value="row">横向并排</option><option value="height">横向铺满高度</option><option value="column">纵向连续</option></select><div class="zoomBox"><button id="minus">−</button><span id="zoom">100%</span><button id="plus">＋</button></div></div>
+<div class="barGroup"><button id="scroll">自动滚动</button><select id="pace" aria-label="滚动速度"><option value="12">慢滚</option><option value="30" selected>中速</option><option value="65">快滚</option></select><button class="trigger" popovertarget="pageMenu" aria-label="页面">页面<i></i></button><div id="pageMenu" class="flyout" popover><button id="left">← 前移</button><button id="right">后移 →</button><hr><button id="rotate">旋转 90°</button><button id="crop">框选裁剪</button><button id="reset">还原页面</button><hr><a id="original" download>下载原件</a></div></div>
+</div>
+<div id="composer" hidden>
+<div class="barGroup voiceTools"><select id="part" aria-label="当前声部"></select><select id="viewPart" aria-label="显示范围"><option>总谱</option><option>当前分谱</option></select><select id="tabView" aria-label="吉他谱显示"><option>五线谱 + TAB</option><option>仅 TAB</option><option>仅五线谱</option></select><select id="jumpSection" aria-label="段落导航"></select><button id="diagramToggle" aria-expanded="false">和弦图</button><button id="proofToggle" hidden>原图对照</button></div>
+<div class="barGroup scoreTools"><button id="listen">▶ 试听</button><button id="editNotes" class="primary">开始编辑</button><button class="trigger" popovertarget="scoreMenu" aria-label="输出">输出<i></i></button><div id="scoreMenu" class="flyout" popover><button id="downloadScore">导出乐谱与音频</button><button id="printScore">打印</button></div></div>
+<div id="entry">
+<div class="tools editTop">
+<div class="zoomBox"><button id="prevMeasure">‹</button><select id="measure" aria-label="当前小节"></select><button id="nextMeasure">›</button></div><button id="barSettings">小节与段落</button><button class="trigger" popovertarget="barMenu" aria-label="小节操作">小节操作<i></i></button><div id="barMenu" class="flyout" popover><button id="addMeasure">插入小节</button><button id="copyMeasure">复制小节</button><button id="pasteMeasure">粘贴</button><hr><button id="delMeasure">删除小节</button></div>
+<div class="barGroup"><button id="partSetup">音轨设置</button><button id="addPart">＋ 音轨</button><label>♩ <input type="number" id="tempo" min="30" max="300" aria-label="速度"></label><select id="feel" aria-label="八分律动"><option>均分八分</option><option>摇摆 2∶1</option></select></div>
+<div class="barGroup"><button id="undoNote">撤销</button><button id="redoNote">重做</button><button id="keys">快捷键</button></div>
+</div>
+<div class="tools">
+<button id="secondVoice" hidden>增加第二声部</button><select id="hand" aria-label="手"><option>右手</option><option>左手</option></select>
+<label id="numLabel">品位 <input id="number" type="number" min="0" max="24" placeholder="0–24"></label>
+<div id="pianoKeys"></div>
+<select id="lengthNote" aria-label="音符时值"><option value="16">全音符</option><option value="12">附点二分</option><option value="8">二分</option><option value="6">附点四分</option><option value="4" selected>四分</option><option value="3">附点八分</option><option value="2">八分</option><option value="1">十六分</option><option value="tr" disabled>八分三连音</option></select>
+<button id="triplet" title="将本拍转换为三个等长音，空位补休止。解除时分为 1+1+2 格">三连音</button><button id="tie" title="接续前一个同音或和弦，不再起音">延音线</button>
+<select id="stroke" aria-label="拨弦方向"><option>拨向</option><option>上拨</option><option>下拨</option></select><select id="tech" aria-label="演奏技巧"></select><button id="silence">休止</button><button id="erase">删除音符</button><button id="chords">和弦指法</button>
+<span id="hintNote"></span></div>
+<div id="matrix" tabindex="0" aria-label="小节输入区"></div>
+</div>
+<div id="diagrams"></div>
+</div></div>
+<div id="viewer"><div id="videoPane" hidden></div><section id="proof" hidden><div class="tools"><strong id="proofPage"></strong><button id="proofCheck">本小节已核对</button><button id="proofNext">下一处待核对</button></div><p id="proofHint"></p><canvas id="proofImage"></canvas><p id="proofStatus"></p></section><nav id="thumbs"></nav><div id="pages"></div></div>
+<div id="online" hidden><header><strong>网站视频</strong><a id="source" target="_blank" rel="noopener">原站打开 ↗</a><button id="closeVideo">关闭</button></header><div id="embed"></div><p>播放和变速由网站控制，无法使用本地循环与谱面同步。若无法播放，请打开原站。</p></div>
+<section id="lab" hidden aria-label="练习室">
+<header><div class="tools" id="labTabs">
+<button data-pane="takesPane" id="takesTab">分段录音</button><button data-pane="tunePane" id="tuneTab">调音与跟练</button><button data-pane="logPane" id="logTab">练习记录</button>
+</div><span id="labInfo" role="status"></span><button id="labClose">收起</button></header>
+<section id="takesPane">
+<div class="tools"><button id="capture">● 录制选段</button><button id="halt" disabled>停止</button>
+<span id="takeRange"></span><span id="takeClock"></span><label>耳机伴奏 <input type="range" min="0" max="100" value="65" id="bedVolume"></label></div>
+<div class="tools" id="replayTools"><select id="takeList" aria-label="选择录音"></select><button id="replay" class="primary">合奏回放</button><button id="dryPlay">仅录音</button>
+<label title="录音听起来晚了，填正数使其提前">录音提前 <input type="number" id="takeOffset" min="-1500" max="1500" step="5"> ms</label>
+<button id="restoreRange">恢复选段</button><a id="takeFile" download>下载录音</a><button id="dropTake">移除</button></div>
+<p>使用底部播放器选段与速度，戴耳机避免串音。录制时只采集麦克风或系统默认声卡输入，最长 5 分钟，停止后保存到本机。合奏使用当前混音。</p>
+</section>
+<section id="tunePane" hidden>
+<div class="tools"><button id="micOn">开启调音器</button><button id="midiOn">连接 MIDI</button>
+<select id="labPart" aria-label="跟练声部"></select><span id="targetNote"></span><button id="nextTarget">跳过</button><button id="resetTargets">从头跟练</button></div>
+<div id="labInstrument"><div id="meter"><strong id="heard">—</strong><div><i id="needle"></i></div><span id="cents">A4 = 440 Hz</span></div><div id="board"></div></div>
+<p id="tuneHelp"></p></section>
+<section id="logPane" hidden>
+<form id="logForm" class="tools"><input id="sectionName" placeholder="段落名，如主歌" maxlength="60" aria-label="练习段落">
+<select id="mastery" aria-label="掌握情况"><option>需加强</option><option>能跟上</option><option>已掌握</option></select>
+<input id="labMemo" placeholder="记录指法、难点或目标" maxlength="300" aria-label="练习备注">
+<button class="primary" id="logSave">记下本次练习</button></form>
+<p id="unlogged"></p><div id="journal"></div>
+</section>
+</section>
+<div id="controls">
+<div class="deck">
+<div class="barGroup fileTools"><button id="newMedia">＋ 关联音视频</button><select id="media" aria-label="切换伴奏"></select></div>
+<div id="transport">
+<button id="playNow" title="播放 / 暂停 · 空格">▶ 播放</button><div id="wave" title="点击定位，拖动选取循环范围"><canvas id="peaks" width="1600" height="84"></canvas><div id="selection"></div><div id="cursor"></div><span id="waveInfo"></span></div>
+
+<select id="rate" aria-label="播放速度"><option value=".5">0.5×</option><option value=".7">0.7×</option><option value="1">1×</option><option value="1.25">1.25×</option></select>
+<div class="barGroup loopTools"><button id="loop">开启循环</button><button class="trigger" popovertarget="loopMenu" aria-label="选段">选段<i></i></button><div id="loopMenu" class="flyout" popover><strong>循环区间 · 秒</strong><div><label>起点 <input type="number" id="start" min="0" step=".01"></label><button id="markStart">当前设为起点</button></div><div><label>终点 <input type="number" id="end" min="0" step=".01"></label><button id="markEnd">当前设为终点</button></div><hr><button id="precise" title="使用起点和终点，先解码音频再连续播放。按空格停止。">精确循环</button></div></div>
+<button id="splitVideo" hidden>视频分屏</button><input type="range" min="22" max="65" id="splitSize" hidden aria-label="视频宽度">
+</div>
+<div id="practiceBar" hidden>
+<button id="run" class="primary">开始训练</button><button class="trigger" popovertarget="audioMenu" aria-label="播放设置">播放设置<i></i></button><div id="audioMenu" class="flyout" popover><button id="settings">练习设置</button><button id="pitchOpen">移调</button><button id="mixer" hidden>分轨与混音</button><hr><button id="alignOpen">辅助对齐</button><button id="tap" title="按页序和框选顺序，逐个为当前伴奏的标注设置起点，最后再点一次结束">逐段打点</button><hr><button id="foldWave">收起波形</button></div>
+</div>
+<span id="status"></span>
+</div>
+<div class="deckFeedback"><span id="progress" aria-live="polite"></span><button id="tapNext" hidden></button><button id="preciseStop" hidden>停止精确循环</button></div>
+<span id="nowMedia" hidden></span>
+<p hidden id="tip">波形上点击定位，拖动选段。开启循环后，播放到终点会回到起点。拖框绑定谱面，点击标注循环。</p><video controls id="player" hidden></video>
+
+</div>
+</section>
+</main>
+<dialog id="pitchDialog"><header><h3>伴奏移调</h3><button id="pitchClose">关闭</button></header><p>仅影响底部本地播放器。速度保持不变。实时处理可能产生延迟和轻微音色变化。</p>
+<div class="grid"><label>半音<input type="number" min="-12" max="12" value="0" id="transpose"></label><label>音分<input type="number" min="-99" max="99" value="0" id="fineTune"></label></div>
+<p id="pitchStatus"></p><div class="tools"><button id="pitchReset">恢复原调</button><button class="primary" id="pitchApply">应用</button></div></dialog>
+<dialog id="archiveDialog"><header><h3>备份与迁移</h3><button id="archiveClose">关闭</button></header><section id="macTransfer"><strong>迁移到 MacBook</strong><p>包含应用、当前曲库与 Apple Silicon 运行环境。解压到新文件夹，双击 start.command。请勿覆盖已有曲库。</p><div class="tools"><a id="macZip" class="primary" download href="/mac.zip">下载 Mac 离线包</a><span id="macSize"></span></div><p id="macNote"></p></section><p id="usage"></p><div id="duplicates"></div>
+<h4>每日快照</h4><p>在当天首次保存已有歌曲前自动保留。下载后从「导入资料包」恢复，同一歌曲的不同修订会保留双方。</p><div id="snapshots"></div>
+<h4>按修改日期迁移</h4><label>包含所选日期起修改的歌曲及所需全部素材<input id="since" type="date"></label><div class="tools"><a id="changes" href="/export">下载变更包</a></div>
+<h4>无引用素材</h4><p id="unused"></p><div class="tools"><button id="quarantine">移入回收区</button><button id="recover">还原回收区</button></div><p id="archiveInfo"></p></dialog>
+<dialog id="syncDialog">
+<header><h3>谱面与伴奏对齐</h3><button id="alignClose">关闭</button></header>
+<p id="alignScope"></p>
+<audio id="alignPlayer" controls></audio>
+<div class="grid alignGrid">
+<label>从第几段 / 小节<input id="alignFirst" min="1" type="number"></label>
+<label>至第几段 / 小节<input id="alignLast" min="1" type="number"></label>
+<label>起点（秒）<input id="alignA" min="0" step=".001" type="number"></label>
+<label>终点（秒）<input id="alignB" min="0" step=".001" type="number"></label>
+</div>
+<div class="tools"><button id="alignCurrent">试听位置设为起点</button><button id="alignReset">用播放器选段重算</button><label><input id="alignSnap" type="checkbox">吸附附近重音</label></div>
+<div class="tools"><input type="number" aria-label="对齐速度" min="30" max="300" id="alignBpm" step=".001"> BPM
+<button id="alignDetect">估算速度</button><button id="alignCalc">按 BPM 算终点</button><span>原生谱按实际拍号，图片按 4/4 计算</span></div>
+<p id="alignHeading"></p>
+<div id="alignRows"></div>
+<p id="alignHint" role="status"></p>
+<header><label><input type="checkbox" id="alignLoop">同时循环此范围</label><button id="alignRangeOnly">按已同步时间循环所选段</button><button class="primary" id="alignSave">应用同步</button></header>
+</dialog>
+<dialog id="scanDialog">
+<form id="scanForm">
+<header><h3>识别图片谱</h3><button type="button" id="scanClose">关闭</button></header>
+<p>本机识别印刷六线谱中的数字和弦位。五线谱与 TAB 对照时只读 TAB。纯五线谱、钢琴谱和手写谱暂不支持。</p>
+<div class="grid">
+<label>谱型<select id="scanType"><option>五线谱 + TAB（自动匹配）</option><option>仅六线谱</option></select></label>
+<label>乐器<select id="scanInstrument"><option value="electric">电吉他</option><option value="acoustic">木吉他</option></select></label>
+<label>变调夹（品）<input id="scanCapo" type="number" value="0" min="0" max="12" required></label>
+</div>
+<label>调弦 · 从最细到最粗<input id="scanTune" value="E4 B3 G3 D3 A2 E2" required></label>
+<label>识别范围<select id="scanRange"><option value="all">全部页面</option><option value="one">当前页</option><option value="pick">自选多页</option><option value="area">框选当前页局部</option></select></label>
+<div id="scanPick" hidden></div>
+<div id="scanArea" hidden><p>在下图拖框，保留完整的六条弦线。</p><div id="scanRegion"><canvas id="scanPreview"></canvas><div id="scanBox" hidden></div></div></div>
+<div class="grid"><label>速度 BPM<input id="scanTempo" type="number" required min="30" max="300" value="120"></label>
+<label>八分律动<select id="scanFeel"><option>均分八分</option><option>摇摆 2∶1</option></select></label>
+<label>未识别节奏的占位时值<select id="scanUnit"><option value="2">八分音符</option><option value="4">四分音符</option><option value="1">十六分音符</option></select></label></div>
+<p>按 4/4 拍推断节奏。请手动确认速度和律动。框选对照谱时保留上方五线谱。可识别同弦上滑、向下滑出。请核对滑音落点、空白小节和实际节奏。每次识别都会新建谱本，原图和已修订的谱本保留。</p>
+<p id="scanStatus" role="status"></p>
+<div class="tools"><button class="primary" id="scanStart">识别并打开草稿</button><button id="scanStop" type="button" hidden>停止并保留已识别页</button></div>
+</form></dialog>
+<dialog id="newScore">
+<form id="createNotation">
+<header><h3 id="createHeading">新建乐谱</h3><button type="button" id="dismissCreate">关闭</button></header>
+<label>名称<input id="notationTitle" required maxlength="70"></label>
+<label>乐器<select id="instrument"><option value="electric">电吉他</option><option value="acoustic">木吉他</option><option value="piano">钢琴</option></select></label>
+<label id="combineLabel">或从其他原生谱本复制音轨<select id="combine"></select></label>
+<p>4/4 拍 · 每小节 16 格 · 起始速度 120 BPM，可自行修改。</p>
+<button class="primary" id="createPart">创建</button></form></dialog>
+<dialog id="trackDialog">
+<form id="trackForm"><header><h3>音轨设置</h3><button type="button" id="dismissTrack">关闭</button></header>
+<div class="grid"><label>采样音色<select id="tone"></select></label><label>声像 · 左右<input id="pan" type="range" min="-100" max="100"></label></div><label>声部名称<input id="trackName" maxlength="70" required></label>
+<div class="tools"><label>音量<input id="volume" type="range" min="0" max="100"></label><label><input type="checkbox" id="mutePart">静音</label><label><input type="checkbox" id="soloPart">独奏</label></div>
+<div id="guitarSetup">
+<label>调弦 · 从最细的 1 弦到最粗的 6 弦<input id="tune" placeholder="E4 B3 G3 D3 A2 E2"></label>
+<label>变调夹（品）<input id="capo" min="0" max="12" type="number" required></label>
+<label>改变调弦或变调夹时<select id="retune"><option>保留指法</option><option>保留音高，在原弦上调整品位</option></select></label>
+</div>
+<p id="trackError"></p><div class="tools"><button class="primary">应用</button><button type="button" id="dropPart">移除音轨</button></div></form>
+</dialog>
+<dialog id="barDialog"><form id="barForm">
+<header><h3>小节与段落</h3><button type="button" id="barClose">关闭</button></header>
+<div class="grid"><label>从第几小节<input id="barStart" min="1" type="number" required></label><label>到第几小节<input id="barEnd" min="1" type="number" required></label><label>当前声部移调（半音）<input id="barPitch" type="number" min="-24" max="24" value="0" required></label></div>
+<div class="grid"><label>范围拍号<select id="barMeter"></select></label><label>范围速度 BPM<input id="barBpm" type="number" min="30" max="300" placeholder="跟随全曲"></label><label>弱起格数（首小节）<input id="pickup" type="number" min="1" max="23" placeholder="十六分格"></label></div>
+<p>以下标注写在起始小节，段落名可用于导航。</p>
+<div class="grid"><label>段落<input id="sectionLabel" maxlength="60" placeholder="如 Solo"></label><label>和弦名<input id="chordLabel" maxlength="40"></label><label>歌词<input id="lyricLabel" maxlength="120"></label>
+<label>反复<select id="repeatType"><option>无</option><option>起点</option><option>终点 · 2 次</option><option>终点 · 3 次</option><option>终点 · 4 次</option></select></label>
+<label>跳房子<select id="ending"><option>无</option><option>第 1 遍</option><option>第 2 遍</option><option>第 3 遍</option><option>第 4 遍</option></select></label>
+<label>调号（本小节）<select id="keySig"></select></label>
+<label>力度（本小节）<select id="dyn"><option>ppp</option><option>pp</option><option>p</option><option>mp</option><option>mf</option><option>f</option><option>ff</option><option>fff</option></select></label>
+<label>钢琴踏板<select id="pedal"><option>关闭</option><option>本小节延音</option></select></label></div>
+<p>批量编辑仅统一有改动的拍号和速度。移调超出指板或缩短小节会挤掉音符时，整次操作取消。</p>
+<div class="tools"><button class="primary">应用</button><button id="rangeCopy" type="button">复制所选音符</button><button id="rangePaste" type="button">从起点覆盖粘贴</button><button id="rangeMove" type="button">移动至…</button></div></form></dialog>
+<dialog id="exportDialog"><header><h3>导出乐谱</h3><button id="closeDownload">关闭</button></header>
+<p>原生谱本保留编辑数据。MIDI 主要保留演奏音符，不保存指法和排版。MusicXML 输出五线谱、弦品与基础节奏，部分技巧、歌词格式和混音不保留。GP7 导出当前总谱，部分技巧、混音与和弦图可能丢失，钢琴回读可能出现额外弦品。</p>
+<div class="tools"><button id="nativeFile" class="primary">原生 .tabscore</button><button id="xmlFile">MusicXML</button><button id="midiFile">MIDI</button><button id="wavFile">音频 WAV</button><button id="gpFile">Guitar Pro 7</button></div></dialog>
+<dialog id="training">
+<header><h3>分段练习</h3><button id="closeSettings">关闭</button></header>
+<p id="summary"></p>
+<div class="tools"><select id="presets" aria-label="已保存的练习"></select><button id="applyPreset">载入</button><button id="dropPreset">删除</button></div>
+<form id="plan">
+<h4>节拍与同步</h4>
+<div class="grid">
+<label>原曲 BPM<input id="bpm" type="number" min="30" max="300" required></label>
+<label>预备拍数<input id="countIn" type="number" min="0" max="16" required></label>
+<label>高亮提前（毫秒）<input id="offset" type="number" min="-5000" max="5000" required></label>
+</div>
+<label><input type="checkbox" id="clickTrack"> 开启节拍器，按循环起点对齐，每四拍重音</label>
+<label><input type="checkbox" id="syncClick"> 已对齐的原生谱按小节打拍，每小节首拍重音</label>
+<h4>渐进提速</h4>
+<div class="grid">
+<label>起始速度 %<input id="initial" type="number" min="25" max="200" required></label>
+<label>速度上限 %<input id="limit" type="number" min="25" max="200" required></label>
+<label>总轮数<input id="rounds" type="number" min="1" max="200" required></label>
+<label>每几轮提速<input id="every" type="number" min="1" max="200" required></label>
+<label>增加百分点<input id="increase" type="number" min="0" max="100" required></label>
+<label>轮间休息（秒）<input id="gap" type="number" min="0" max="60" step=".1" required></label>
+</div>
+<p id="preview"></p>
+<div class="tools"><input id="presetName" maxlength="60" placeholder="预设名称，如副歌慢练"><button id="keepPreset">另存预设</button></div>
+<p id="feedback"></p>
+<div class="tools"><button id="applyPlan" class="primary">应用设置</button><button id="begin">应用并开始训练</button></div>
+</form></dialog>
+<dialog id="mixDialog">
+<header><h3>分轨与混音</h3><button id="dismissMix">关闭</button></header>
+<p id="mixSource"></p>
+<div class="tools"><button id="importTracks">导入已有分轨</button><input id="trackFiles" type="file" multiple hidden accept="audio/*"><button id="detect">检测本地分轨能力</button></div>
+<div id="modelPanel" hidden>
+<p id="capability"></p>
+<div class="tools"><select id="model" aria-label="分离模型"><option value="four">四轨 · 人声、鼓、贝斯、其他</option><option value="six">六轨 · 增加吉他和钢琴</option></select><button id="separate" disabled>开始分离</button></div>
+</div>
+<div id="jobRow" hidden><p id="jobState"></p><progress id="jobProgress" max="100"></progress> <button id="cancelJob">取消任务</button></div>
+<div id="results"></div>
+<p id="mixNotice" role="status"></p>
+<div class="tools"><select id="groups" aria-label="分轨版本"></select><button id="toggleMix">切换原曲</button><button class="primary" id="audition">试听</button><a id="bounce" download="伴奏.wav">导出 WAV</a></div>
+<div id="channels"></div>
+<div class="tools" id="mixPresets"><input id="mixName" placeholder="预设名，如无吉他" maxlength="48"><button id="saveMix">保存预设</button><select id="mixList" aria-label="选择混音预设"></select><button id="applyMix">载入</button><button id="deleteMix">移除</button></div>
+<p id="mixHelp">导入时请选择从同一时间开始、时长相同的分轨。原件会保留。分轨模式播放混合音频，切回原曲可看视频。导出整首原速伴奏，音量过高可能削波。</p>
+</dialog>
+<dialog id="links">
+<header><h3>网站视频</h3><button id="dismissLinks">关闭</button></header>
+<p>支持 YouTube 视频链接和哔哩哔哩 BV 链接。点击播放才连接网站，不会上传本地乐谱。</p>
+<div class="tools"><input type="url" id="videoURL" placeholder="粘贴完整视频网址"><button id="addLink">保存链接</button></div>
+<p id="linkHint"></p><div id="savedLinks"></div>
+</dialog>
+<dialog id="versions">
+<header><h3>谱本备份与恢复</h3><button id="dismiss">关闭</button></header>
+<p>调整页序、旋转、裁剪和标注都会自动保存。想留住现在的样子，可以给它起名备份，方便以后恢复。</p>
+<div class="tools"><input id="snapshot" maxlength="60" placeholder="备份名，例如 整理好页序"><button id="pin" class="primary">保存备份</button></div>
+<p id="snapshotHint"></p><div id="saved"></div>
+<details id="legacy"><summary>以前自动生成的记录</summary><div id="old"></div></details>
+</dialog>
+<dialog id="modal"><form id="form"><header><h3 id="formTitle"></h3><button type="button" id="cancel">✕</button></header>
+<div id="fields">
+<label>歌曲名<input name="title" required maxlength="160" placeholder="输入歌曲名"></label>
+<label>艺术家<input name="artist"></label><label>专辑<input name="album"></label>
+<label>练习状态<select name="state"><option>待练习</option><option>练习中</option><option>已掌握</option></select></label>
+<label>文件夹<input name="folder" placeholder="如 吉他/布鲁斯"></label><label>歌单<input name="playlists" placeholder="多个用逗号分隔"></label>
+<label>每日目标（分钟）<input type="number" min="0" max="720" name="goal"></label><label>标签<input name="tags" placeholder="电吉他、指弹"></label>
+<label>备注<input name="memo"></label><label>封面<input type="file" id="cover" accept="image/jpeg,image/png"></label></div>
+<label id="sheetField">乐谱 · 同批图片和 PDF 合为一个谱本。MIDI 按十六分量化为钢琴草稿，不保留鼓组、力度与音色<input type="file" id="sheets" multiple accept=".jpg,.jpeg,.png,.pdf,.tabscore,.gp,.gp3,.gp4,.gp5,.gpx,.musicxml,.mxl,.mid,.midi"></label>
+<label id="audioField">本地音频或视频 · 可多选<input type="file" id="audio" multiple accept="audio/*,video/*"></label>
+<p id="message"></p><button id="submit" class="primary">保存</button></form></dialog>
+<div id="notice" hidden></div><script type="module" src="/library.js"></script></body></html>
