@@ -1,5 +1,6 @@
 """Optional local Demucs worker. Only the server supplies paths."""
 import hashlib
+import os
 import json
 import shutil
 import subprocess
@@ -27,7 +28,7 @@ def process():
     from demucs.apply import apply_model
     from demucs.pretrained import get_model
 
-    folder = Path(__file__).resolve().parent / ".models"
+    folder = Path(os.environ.get("TAB_ROOT", Path(__file__).resolve().parent)) / ".models"
     def valid(key):
         p = folder / FILES[key]
         return p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == MODELS[key]

@@ -1,3 +1,5 @@
+import {controls} from './control.mjs'
+import {inventory,compare,verify,merge,advance,backup} from './transfer.mjs'
 import {macArchive,macPlan} from './portable.mjs'
 import {createServer} from 'node:http'
 import {stemService,mix} from './stems.mjs'
@@ -69,7 +71,9 @@ async function sendFile(req,res,path,type){
   res.writeHead(match?206:200,{'Content-Type':type||mime[extname(path)]||'application/octet-stream','Content-Length':end-start+1,'Accept-Ranges':'bytes'})
   await pipeline(createReadStream(path,{start,end}),res)
 }
-export function library(dir){
+export function library(dir,config){
+  const session=randomUUID()
+  let restarting=false,plan
   mkdirSync(dir,{recursive:true})
   const db=new DatabaseSync(join(dir,'library.sqlite'))
   db.exec('CREATE TABLE IF NOT EXISTS songs(id TEXT PRIMARY KEY, body TEXT NOT NULL)')
@@ -82,6 +86,7 @@ export function library(dir){
   }
   const stems=stemService(dir,db,install)
   db.exec('CREATE TABLE IF NOT EXISTS snapshots(day TEXT PRIMARY KEY, body TEXT NOT NULL)')
+  const manage=config&&controls(config,dir,db,assets,check)
   const snapshots=()=>db.prepare('SELECT day FROM snapshots ORDER BY day DESC').all().map(r=>r.day)
   const snapshot=day=>JSON.parse(db.prepare('SELECT body FROM snapshots WHERE day=?').get(day)?.body||'[]')
   const recycle=join(dir,'recycle')
@@ -106,9 +111,9 @@ export function library(dir){
     return {days:snapshots(),unused:unused.length,bytes:unused.reduce((n,k)=>n+statSync(file(k)).size,0),trash:trash.length}
   }
   // Immutable assets and a single query snapshot keep the export consistent during playback.
-  async function* pack(songs){
-    const files=[...assets(songs)].map(hash=>({hash,size:statSync(file(hash)).size}))
-    const meta=Buffer.from(JSON.stringify({format:'TabPlatform/1',songs,files}))
+  async function* pack(songs,known){
+    const files=[...assets(songs)].filter(k=>!known?.has(k)).map(hash=>({hash,size:statSync(file(hash)).size}))
+    const meta=Buffer.from(JSON.stringify({format:known?'TabDelta/1':'TabPlatform/1',songs,files}))
     check(meta.length<=32*1024*1024,'资料清单过大，请分曲导出')
     const header=Buffer.alloc(36)
     header.writeUInt32BE(meta.length)
@@ -130,19 +135,22 @@ export function library(dir){
       meta=JSON.parse(buf.toString())
       offset=36+n
     }finally{closeSync(fd)}
-    check(meta.format==='TabPlatform/1'&&Array.isArray(meta.files)&&Array.isArray(meta.songs),'不支持的资料包版本')
+    const delta=meta.format==='TabDelta/1'
+    check((delta||meta.format==='TabPlatform/1')&&Array.isArray(meta.files)&&Array.isArray(meta.songs),'不支持的资料包版本')
     const keys=assets(meta.songs)
+    check(new Set(meta.songs.map(s=>s.id)).size===meta.songs.length,'清单中歌曲重复')
     let total=offset
     for(const {hash,size} of meta.files){
       check(keys.delete(hash)&&Number.isSafeInteger(size)&&size>0)
       total+=size
     }
-    check(!keys.size&&total===statSync(path).size,'文件缺失或长度异常')
+    if(delta)for(const key of keys)await verify(file(key),key,check)
+    check((delta||!keys.size)&&total===statSync(path).size,'文件缺失或长度异常')
     const {bavail,bsize}=statfsSync(dir)
     check(bavail*bsize>total-offset,'剩余空间不足')
     const staging=file(randomUUID())
     mkdirSync(staging)
-    let added=0,conflicts=0
+    let result
     try{
       for(const {hash,size} of meta.files){
         const h=digest()
@@ -152,30 +160,21 @@ export function library(dir){
         check(h.digest('hex')===hash,'素材校验失败，资料库未变更')
         offset+=size
       }
+      for(const {hash} of meta.files)if(existsSync(file(hash)))await verify(file(hash),hash,check)
+      if(delta)backup(db,dir)
+      for(const key of keys)check(existsSync(file(key)),'素材已移动，请重新导出清单')
       for(const {hash} of meta.files)install(join(staging,hash),hash)
       db.exec('BEGIN IMMEDIATE')
       try{
-        for(const song of meta.songs){
-          const old=read(song.id)
-          if(old===JSON.stringify(song))continue
-          if(old){
-            const source=digest().update(JSON.stringify(song)).digest('hex')
-            if(rows().some(s=>s.source===source))continue
-            song.source=source
-            song.id=randomUUID()
-            song.title+=' · 导入副本'
-            conflicts++
-          }
-          put(song)
-          added++
-        }
+        result=merge(meta.songs,rows(),put,delta)
         db.exec('COMMIT')
       }catch(e){db.exec('ROLLBACK');throw e}
     }finally{rmSync(staging,{recursive:true,force:true})}
-    return {added,conflicts}
+    return result
   }
   const server=createServer(async(req,res)=>{
-    const host='127.0.0.1:'+server.address().port
+    if(restarting){res.writeHead(503,{Connection:'close'});res.end();return}
+    const host='127.0.0.1:'+req.socket.localPort
     const json=x=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(x))}
     res.setHeader('Cache-Control','no-store')
     res.setHeader('X-Content-Type-Options','nosniff')
@@ -184,7 +183,25 @@ export function library(dir){
     try{
       check(req.headers.host===host&&(!req.headers.origin||req.headers.origin==='http://'+host),'仅支持本机访问',403)
       const url=new URL(req.url,'http://'+host),p=url.pathname
+      res.setHeader('X-Library',session)
       if(req.method==='GET'){
+        if(p==='/management')return json(manage?await manage({action:'info'}):{dir:resolve(dir)})
+        if(p==='/inventory'){
+          res.setHeader('Content-Disposition','attachment; filename="Receiver.tabindex"')
+          return json(inventory(rows(),assets,file))
+        }
+        if(p==='/delta'){
+          check(plan&&plan.id===url.searchParams.get('id')&&plan.until>Date.now(),'请重新载入接收端清单')
+          res.setHeader('Content-Disposition','attachment; filename="TabPlatform.tabdelta"')
+          return await pipeline(Readable.from(pack(plan.selected,plan.known)),res)
+        }
+        if(p==='/library.zip'){
+          const songs=rows()
+          const files=[...assets(songs)].map(sha=>({path:file(sha),name:'library-data/'+sha,sha}))
+          res.setHeader('Content-Type','application/zip')
+          res.setHeader('Content-Disposition','attachment; filename="TabPlatform-Library.zip"')
+          return await pipeline(Readable.from(macArchive({files},songs),{objectMode:false}),res)
+        }
         if(p==='/mix.wav')return await mix(req,res,url.searchParams,file)
         if(p==='/environment'){
           const {bavail,bsize}=statfsSync(dir)
@@ -225,6 +242,25 @@ export function library(dir){
         return await sendFile(req,res,p==='/'?'web/index.html':'web'+p)
       }
       check(req.method==='POST'&&req.headers['x-tab']==='1','请求无效',403)
+      check(!req.headers['x-library']||req.headers['x-library']===session,'资料库已切换，请刷新此页面',409)
+      if(p==='/management'||p==='/compare'){
+        check(Number(req.headers['content-length'])<=16*1024*1024,'清单过大')
+        const buf=[]
+        for await(const chunk of req)buf.push(chunk)
+        let data
+        try{data=JSON.parse(Buffer.concat(buf))}catch{check(false,'无法读取清单')}
+        if(p==='/compare'){
+          plan={...compare(data,rows(),assets,file,check),id:randomUUID(),until:Date.now()+15*60000}
+          return json({...plan.summary,id:plan.id})
+        }
+        check(manage&&req.headers['x-library']===session,'请通过启动器打开平台并刷新页面')
+        const result=await manage(data)
+        if(!result.change)return json(result)
+        restarting=true
+        res.setHeader('Connection','close')
+        res.once('finish',()=>server.close(()=>process.send({change:result.change},()=>process.disconnect())))
+        return json({restarting:true})
+      }
       if(p==='/recycle'||p==='/recover')return json(storage(p.slice(1)))
       if(p==='/stem-device')return json(await stems.environment())
       if(p==='/stems')return json(await stems.command(url.searchParams))
@@ -254,6 +290,7 @@ export function library(dir){
           db.exec('DELETE FROM snapshots WHERE day NOT IN (SELECT day FROM snapshots ORDER BY day DESC LIMIT 14)')
         }
       }
+      advance(s,prev&&JSON.parse(prev))
       s.rev=randomUUID()
       put(s)
       json({rev:s.rev})
@@ -266,5 +303,12 @@ export function library(dir){
   return server
 }
 if(resolve(process.argv[1])===fileURLToPath(import.meta.url)){
-  library('library-data').listen(5174,'127.0.0.1',()=>console.log('TabPlatform http://127.0.0.1:5174/'))
+  if(process.argv.includes('--managed')&&process.send){
+    const config=JSON.parse(process.env.TAB_CONTROL)
+    process.on('disconnect',()=>process.exit())
+    library(config.dir,config).listen(config.port,'127.0.0.1',()=>process.send({ready:true}))
+  }else{
+    const {supervise}=await import('./supervisor.mjs')
+    supervise(process.cwd(),()=>console.log('TabPlatform http://127.0.0.1:5174/'))
+  }
 }

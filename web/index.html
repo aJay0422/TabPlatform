@@ -10,7 +10,7 @@
 <small>资料库</small>
 <button id="all" class="active">♫　全部歌曲 <b></b></button>
 <button id="stars">☆　我的收藏</button><button id="ongoing">◷　练习中</button>
-<small>个人空间</small><button id="today">◷　今日计划</button><button id="archive">▤　备份与迁移</button><small>工具</small><button id="restore">↓　导入资料包</button><input id="pack" type="file" accept=".tabpack" hidden>
+<small>个人空间</small><button id="today">◷　今日计划</button><button id="archive">▤　备份与迁移</button><small>工具</small><button id="restore">↓　导入资料包</button><input id="pack" type="file" accept=".tabpack,.tabdelta" hidden>
 <a href="/export" id="backup">↑　导出全库</a><a href="/demo">♬　演示工作台 ↗</a>
 <button id="theme">◐　深色模式</button><footer><i></i> 本地资料库<br><span>仅保存在这台电脑</span><br><button id="device">设备与功能 ›</button></footer>
 </aside>
@@ -108,10 +108,38 @@
 <dialog id="pitchDialog"><header><h3>伴奏移调</h3><button id="pitchClose">关闭</button></header><p>仅影响底部本地播放器。速度保持不变。实时处理可能产生延迟和轻微音色变化。</p>
 <div class="grid"><label>半音<input type="number" min="-12" max="12" value="0" id="transpose"></label><label>音分<input type="number" min="-99" max="99" value="0" id="fineTune"></label></div>
 <p id="pitchStatus"></p><div class="tools"><button id="pitchReset">恢复原调</button><button class="primary" id="pitchApply">应用</button></div></dialog>
-<dialog id="archiveDialog"><header><h3>备份与迁移</h3><button id="archiveClose">关闭</button></header><section id="macTransfer"><strong>迁移到 MacBook</strong><p>包含应用、当前曲库与 Apple Silicon 运行环境。解压到新文件夹，双击 start.command。请勿覆盖已有曲库。</p><div class="tools"><a id="macZip" class="primary" download href="/mac.zip">下载 Mac 离线包</a><span id="macSize"></span></div><p id="macNote"></p></section><p id="usage"></p><div id="duplicates"></div>
+<dialog id="archiveDialog"><header><h3>备份与迁移</h3><button id="archiveClose">关闭</button></header>
+<nav id="manageTabs"><button data-panel="backups">整库备份</button><button data-panel="transfer">手动增量</button><button data-panel="location">资料库位置</button><button data-panel="appVersions">程序更新</button></nav>
+<section id="transfer" hidden>
+<h4>接收端 · 先导出清单</h4><p>在要接收歌曲的电脑下载清单，拷到发送端。仅含歌曲编号和内容摘要，不含曲谱或音频。</p>
+<div class="tools"><a href="/inventory" download>下载本机清单</a></div>
+<h4>发送端 · 比对差异</h4><p>选择对方的 .tabindex 文件。只打包有变化的歌曲和对方缺少的素材，下载链接有效期 15 分钟。</p>
+<input id="indexFile" type="file" accept=".tabindex"><p id="diffSummary" role="status"></p>
+<div class="tools"><a class="primary" id="deltaDownload" hidden download>下载增量包</a></div>
+<h4>接收端 · 导入增量包</h4><p>将 .tabdelta 拷回本机。导入前自动备份数据库。双端改动保留副本，不同步删除。反向传输时重新交换清单。</p>
+<button id="loadDelta">选择增量包</button>
+</section>
+<section id="location" hidden>
+<h4>当前资料库</h4><p id="activeDir"></p>
+<p>资料库保存在这台电脑。可直接打开旧 Mac 离线包中的 library-data，或选择解压后的独立资料库。</p>
+<label>本机文件夹路径<input id="folderPath" placeholder="~/Music/TabPlatformData" autocomplete="off"></label>
+<p>粘贴包含 library.sqlite 的完整目录路径。新建请填写空目录。切换前请关闭其他练习页面。</p>
+<div class="tools"><button id="openFolder" class="primary">打开已有库</button><button id="createFolder">新建空库</button><button id="restoreFolder">导入资料包</button></div>
+</section>
+<section id="appVersions" hidden>
+<h4>TabPlatform · <span id="runningVersion"></span></h4>
+<p>仅在点击检查时连接 GitHub。程序在独立目录安装，切换前备份本机数据库。请先保存编辑并关闭其他页面。</p>
+<div class="tools"><select id="releaseTrack"><option value="stable">稳定版 · 版本标签</option><option value="main">开发版 · main</option></select><button id="checkVersion">检查更新</button></div>
+<div class="tools"><a id="releaseNotes" target="_blank" rel="noopener" hidden>查看版本变更 ↗</a><button id="installVersion" class="primary" hidden>更新并重启</button><button id="undoVersion" hidden>回退上一版</button></div>
+</section>
+<p id="manageStatus" role="status"></p>
+<section id="backups">
+<h4>仅迁移个人资料</h4><p>首次使用建议下载独立曲库。解压后从「资料库位置」打开，日后只需交换增量包。</p>
+<div class="tools"><a class="primary" download href="/library.zip">下载独立资料库 ZIP</a><a href="/export" download>下载全库资料包</a></div>
+<section id="macTransfer"><strong>迁移到 MacBook</strong><p>包含应用、当前曲库与 Apple Silicon 运行环境。解压到新文件夹，双击 start.command。请勿覆盖已有曲库。</p><div class="tools"><a id="macZip" class="primary" download href="/mac.zip">下载 Mac 离线包</a><span id="macSize"></span></div><p id="macNote"></p></section><p id="usage"></p><div id="duplicates"></div>
 <h4>每日快照</h4><p>在当天首次保存已有歌曲前自动保留。下载后从「导入资料包」恢复，同一歌曲的不同修订会保留双方。</p><div id="snapshots"></div>
 <h4>按修改日期迁移</h4><label>包含所选日期起修改的歌曲及所需全部素材<input id="since" type="date"></label><div class="tools"><a id="changes" href="/export">下载变更包</a></div>
-<h4>无引用素材</h4><p id="unused"></p><div class="tools"><button id="quarantine">移入回收区</button><button id="recover">还原回收区</button></div><p id="archiveInfo"></p></dialog>
+<h4>无引用素材</h4><p id="unused"></p><div class="tools"><button id="quarantine">移入回收区</button><button id="recover">还原回收区</button></div><p id="archiveInfo"></p></section></dialog>
 <dialog id="syncDialog">
 <header><h3>谱面与伴奏对齐</h3><button id="alignClose">关闭</button></header>
 <p id="alignScope"></p>

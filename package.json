@@ -1,6 +1,7 @@
 {
   "name": "tabplatform",
   "private": true,
+  "launchProtocol": 1,
   "license": "Apache-2.0",
   "engines": { "node": "24.x" },
   "dependencies": {
@@ -10,8 +11,9 @@
     "vite": "^8.4.4"
   },
   "scripts": {
-    "dev": "node server.mjs",
+    "dev": "node launch.mjs --no-open",
     "prepare:mac": "node prepare-mac.mjs",
+    "test:transfer": "node bench/transfer.mjs && node bench/versions.mjs",
     "test:mac": "node bench/portable.mjs",
     "test": "node bench/score.cjs && node bench/browser.mjs && node bench/library.mjs && node bench/editor.mjs && node bench/rhythm.mjs && node bench/lab.mjs && node bench/mixer.mjs && node bench/upgrade.mjs && npm run test:omr",
     "demo": "vite public --host 127.0.0.1 --strictPort",

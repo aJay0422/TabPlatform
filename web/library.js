@@ -1,3 +1,4 @@
+import {management} from '/management.js'
 import {setupDesk} from '/desk.js'
 import {importMidi} from '/exchange.js'
 import {preciseLoop} from '/precise.js'
@@ -26,8 +27,10 @@ function toast(text){
   timer=setTimeout(()=>$('notice').hidden=true,4000)
 }
 window.onunhandledrejection=e=>toast(e.reason.message)
+let session
 async function request(url,body){
-  const res=await fetch(url,body==null?{}:{method:'POST',headers:{'X-Tab':'1'},body})
+  const res=await fetch(url,body==null?{}:{method:'POST',headers:{'X-Tab':'1','X-Library':session},body})
+  session??=res.headers.get('X-Library')
   const data=await res.json()
   if(!res.ok)throw Error(data.error)
   return data
@@ -52,6 +55,7 @@ let song,book,media,filter='all',mode,active,zoom=100,version=0,api,scrollTimer
 setupDesk()
 const player=$('player')
 const displayMedia=workspace({player,songs,request,current:()=>media,save,toast})
+management(request,toast)
 $('scoreFull').onclick=()=>$('full').click()
 $('readMode').onclick=()=>{
   if(!$('composer').hidden&&!$('entry').hidden)$('editNotes').click()
@@ -198,10 +202,12 @@ $('pack').onchange=async e=>{
   e.target.value=''
   await leave()
   toast('正在校验资料包…')
-  const {added,conflicts}=await request('/import',f)
+  if(f.name.endsWith('.tabdelta')&&!confirm('导入增量包？会先备份数据库，冲突将保留双方。')){home();return}
+  const {added,updated,conflicts,titles}=await request('/import',f)
   songs.splice(0,songs.length,...await request('/songs'))
   home()
-  toast('导入 '+added+' 首，保留 '+conflicts+' 份冲突副本')
+  toast('新增 '+(added-conflicts)+' 首，更新 '+updated+' 首，保留 '+conflicts+' 份冲突副本')
+  if(conflicts)alert('以下歌曲存在不同版本，已保留为「导入副本」：\n'+titles.join('\n'))
 }
 function dialog(kind){
   lab.close()

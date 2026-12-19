@@ -6,11 +6,12 @@ import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 
 const runtime='dist/mac-runtime/bin/node'
+const local=path=>process.env.TAB_ROOT&&path.startsWith('dist/')?join(process.env.TAB_ROOT,path):path
 export const expectedNode='20a18709f0154d668f1bd6f6ea8c2a7ae001447b4b2c339732f22e57a8767a55'
 const alpha='node_modules/@coderline/alphatab/'
 const pdf='node_modules/pdfjs-dist/'
 const app=[
-  'LICENSE','NOTICE',
+  'LICENSE','NOTICE','supervisor.mjs','control.mjs','versions.mjs','transfer.mjs','public/management.js',
   'start.command','launch.mjs','server.mjs','stems.mjs','separate.py','portable.mjs','MAC-README.txt',
   'web/index.html','web/library.css','web/library.js',
   ...'alignment app desk editor exchange instrument lab mixer notation omr practice precise rhythm shift soundfont staff tab-worker workspace'.split(' ').map(name=>'public/'+name+'.js'),
@@ -21,9 +22,9 @@ const app=[
   runtime,'dist/mac-runtime/LICENSE'
 ]
 export function macPlan(songs,keys,file){
-  const missing=app.filter(p=>!existsSync(p))
+  const missing=app.filter(p=>!existsSync(local(p)))
   if(missing.length)return {error:'缺少离线组件 '+missing[0]+'，仍可使用全库资料包。'}
-  const files=app.map(path=>({path,name:path,sha:path===runtime?expectedNode:undefined}))
+  const files=app.map(path=>({path:local(path),name:path,sha:path===runtime?expectedNode:undefined}))
   for(const sha of keys)files.push({path:file(sha),name:'library-data/'+sha,sha})
   const bytes=files.reduce((sum,f)=>sum+statSync(f.path).size,0)
   const pending=songs.filter(s=>s.tags?.includes('iCloud 待补页')).length

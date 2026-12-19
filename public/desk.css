@@ -93,3 +93,13 @@
 #detail>#scoreBar,#detail #scoreBar #composer{display:block!important;background:white;border:0}
 #detail #scoreBar :is(.barGroup,#actions,#entry){display:none!important}
 }
+#archiveDialog{width:min(660px,94vw);max-height:88vh;overflow:auto}
+#manageTabs{display:flex;gap:4px;margin:20px 0;padding:4px;border-radius:12px;background:#82978c1c}
+#manageTabs button{flex:1;background:transparent;border:0;font-size:14px;padding:9px 0;color:inherit}
+#manageTabs button[aria-pressed=true]{background:#17644e;color:#fff}
+#archiveDialog p{font-size:14px;margin:8px 0 12px}
+#archiveDialog a.primary{background:#17644e;color:white;padding:9px 14px;border-radius:8px}
+#archiveDialog #manageStatus:not(:empty),#activeDir{background:#76b39a22;border-radius:9px;padding:12px}
+#archiveDialog h4{margin-top:20px}
+#archiveDialog input{max-width:100%;min-width:0}
+#archiveDialog .tools{margin-bottom:12px}

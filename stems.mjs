@@ -7,7 +7,7 @@ import {createInterface} from 'node:readline'
 import {Readable} from 'node:stream'
 import {pipeline} from 'node:stream/promises'
 
-const python=resolve(process.platform==='win32'?'.venv/Scripts/python.exe':'.venv/bin/python')
+const python=resolve(process.env.TAB_ROOT||'.',process.platform==='win32'?'.venv/Scripts/python.exe':'.venv/bin/python')
 const hashOK=key=>/^[a-f0-9]{64}$/.test(key)
 const fail=message=>{throw Object.assign(Error(message),{status:400})}
 

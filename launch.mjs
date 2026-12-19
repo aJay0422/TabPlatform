@@ -1,3 +1,4 @@
+import {supervise} from './supervisor.mjs'
 import {spawn} from 'node:child_process'
 import {existsSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
@@ -25,8 +26,5 @@ if(running&&existsSync('dist/mac-runtime/bin/node')&&process.platform==='darwin'
   process.exitCode=1
 }else if(running)open()
 else{
-  const {library}=await import('./server.mjs')
-  const server=library('library-data')
-  server.on('error',e=>{console.error(e.message);process.exitCode=1})
-  server.listen(5174,'127.0.0.1',open)
+  supervise(process.cwd(),open)
 }
